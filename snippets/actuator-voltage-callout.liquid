@@ -3,10 +3,15 @@
   Eligibility follows this store's current option values, including Input options.
   @param {product} product - The product whose hero is being displayed
   @param {image} image - The image being displayed in the product gallery
+  @param {string} [context] - Use collection for a compact product-card badge
 {% enddoc %}
 {%- assign fg_actuator_types = 'linear actuator,track actuator,micro actuator,mini actuators,actuator,column lift' | split: ',' -%}
 {%- assign fg_actuator_type = product.type | downcase -%}
-{%- if fg_actuator_types contains fg_actuator_type and product.handle != 'potentiometer' and image.id == product.images.first.id -%}
+{%- assign fg_target_image = false -%}
+{%- if context == 'collection' or image.id == product.images.first.id -%}
+  {%- assign fg_target_image = true -%}
+{%- endif -%}
+{%- if fg_actuator_types contains fg_actuator_type and product.handle != 'potentiometer' and fg_target_image -%}
   {%- assign fg_dual_voltage = false -%}
   {%- for fg_option in product.options_with_values -%}
     {%- assign fg_has_12v = false -%}
@@ -25,10 +30,12 @@
     {%- endif -%}
   {%- endfor -%}
   {%- if fg_dual_voltage -%}
-    <span class="fg-actuator-voltage-callout">12V &amp; 24V</span>
+    <span class="fg-actuator-voltage-callout{% if context == 'collection' %} fg-actuator-voltage-callout--card{% endif %}">12V &amp; 24V</span>
     <style>
       .responsive-image__wrapper.fg-voltage-hero { position: relative; }
-      .fg-voltage-hero > .fg-actuator-voltage-callout {
+      .fg-voltage-card { position: relative; display: block; }
+      .fg-voltage-hero > .fg-actuator-voltage-callout,
+      .fg-voltage-card > .fg-actuator-voltage-callout {
         position: absolute;
         right: 5%;
         bottom: 5%;
@@ -47,6 +54,9 @@
         letter-spacing: .015em;
         white-space: nowrap;
         pointer-events: none;
+      }
+      .fg-voltage-card > .fg-actuator-voltage-callout--card {
+        font-size: clamp(12px, 1.1vw, 15px);
       }
     </style>
   {%- endif -%}

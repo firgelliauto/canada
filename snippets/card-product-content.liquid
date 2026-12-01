@@ -3,8 +3,15 @@
   {% render 'card-search-type' with search_types, search_types: search_types, card_item: card_item %}
   <div class="fg-card-media-top">
     {% if card_item.featured_image != blank %}
-      <a class="fg-card__image_url" href="{{ card_url }}">
+      {%- capture fg_card_voltage_badge -%}
+          {%- if template.name == 'collection' -%}
+            {% render 'actuator-voltage-callout', product: card_item, image: card_item.featured_image, context: 'collection' %}
+          {%- endif -%}
+        {%- endcapture -%}
+        {%- assign fg_card_voltage_badge = fg_card_voltage_badge | strip -%}
+        <a class="fg-card__image_url{% if fg_card_voltage_badge != blank %} fg-voltage-card{% endif %}" href="{{ card_url }}">
         {% render 'responsive-card-image' with image_src, image_src: card_item.featured_image, index_first: index_first %}
+        {{ fg_card_voltage_badge }}
       </a>
     {% endif %}
     <div class="fg-card__body">
