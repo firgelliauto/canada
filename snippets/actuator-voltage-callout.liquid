@@ -1,0 +1,53 @@
+{% doc %}
+  Displays a smaller voltage callout on the first image of dual-voltage actuators.
+  Eligibility follows this store's current option values, including Input options.
+  @param {product} product - The product whose hero is being displayed
+  @param {image} image - The image being displayed in the product gallery
+{% enddoc %}
+{%- assign fg_actuator_types = 'linear actuator,track actuator,micro actuator,mini actuators,actuator,column lift' | split: ',' -%}
+{%- assign fg_actuator_type = product.type | downcase -%}
+{%- if fg_actuator_types contains fg_actuator_type and product.handle != 'potentiometer' and image.id == product.images.first.id -%}
+  {%- assign fg_dual_voltage = false -%}
+  {%- for fg_option in product.options_with_values -%}
+    {%- assign fg_has_12v = false -%}
+    {%- assign fg_has_24v = false -%}
+    {%- for fg_value in fg_option.values -%}
+      {%- assign fg_voltage = fg_value.name | default: fg_value | downcase | remove: ' ' | remove: '(' | remove: ')' -%}
+      {%- if fg_voltage == '12v' or fg_voltage == '12vdc' -%}
+        {%- assign fg_has_12v = true -%}
+      {%- elsif fg_voltage == '24v' or fg_voltage == '24vdc' -%}
+        {%- assign fg_has_24v = true -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- if fg_has_12v and fg_has_24v -%}
+      {%- assign fg_dual_voltage = true -%}
+      {%- break -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- if fg_dual_voltage -%}
+    <span class="fg-actuator-voltage-callout">12V &amp; 24V</span>
+    <style>
+      .responsive-image__wrapper.fg-voltage-hero { position: relative; }
+      .fg-voltage-hero > .fg-actuator-voltage-callout {
+        position: absolute;
+        right: 5%;
+        bottom: 5%;
+        z-index: 2;
+        box-sizing: border-box;
+        display: inline-block;
+        padding: .48em .75em;
+        border-left: .28em solid #00a5e5;
+        border-radius: .45em;
+        background: #073748;
+        color: #fff;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: clamp(14px, 1.8vw, 25px);
+        font-weight: 800;
+        line-height: 1.2;
+        letter-spacing: .015em;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+    </style>
+  {%- endif -%}
+{%- endif -%}

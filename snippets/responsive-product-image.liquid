@@ -1,7 +1,9 @@
 {%- capture responsive_image_counter %}{% increment responsive_image_counter %}{% endcapture -%}
 {%- assign img_url = image | img_url: '400x400', crop: 'top' -%}
 
-<div data-image-id="{{ image.id }}" class="responsive-image__wrapper {{ wrapper_class }}" {{ wrapper_attributes }}>
+{%- capture fg_voltage_callout -%}{% render 'actuator-voltage-callout', product: product, image: image %}{%- endcapture -%}
+{%- assign fg_voltage_callout = fg_voltage_callout | strip -%}
+<div data-image-id="{{ image.id }}" class="responsive-image__wrapper {{ wrapper_class }}{% if fg_voltage_callout != blank %} fg-voltage-hero{% endif %}" {{ wrapper_attributes }}>
   <a class="js-fg-lightbox" href="{{ image | img_url: '1600x' }}">
     <img id="Image-{{ image.id }}-{{ responsive_image_counter }}"
          class="fg-responsive-image__image {{ image_class }} productOriginalImage"
@@ -34,4 +36,5 @@
          title="{{ image.alt | escape }}"
          {{ image_attributes }}>
   </a>
+  {{ fg_voltage_callout }}
 </div>
